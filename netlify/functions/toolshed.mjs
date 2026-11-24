@@ -1,5 +1,10 @@
 // ============================================================
-// netlify/functions/toolshed.mjs  --  Tool Shed v4.6 BACK OFFICE
+// netlify/functions/toolshed.mjs  --  Tool Shed v4.7 BACK OFFICE
+// ------------------------------------------------------------
+// v4.7 ADDED:
+//   - Per-post DISCLOSURE line (blog_posts.disclosure): "Sponsored by...",
+//     "paid member of the directory", affiliate links, etc. The website
+//     shows it at the top of that post. Saved with queue.update.
 // ------------------------------------------------------------
 // v4.6 ADDED:
 //   - BACKGROUND AI JOBS: "ai.start" saves the request as a job and
@@ -107,6 +112,13 @@ let REQ_ORIGIN = "";
 
 const BUCKET = "blog-images";
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB (Netlify caps requests at ~6 MB)
+
+// v4.7: tidy up a disclosure line -- one line, 400 characters max.
+// Blank = null = the website shows no disclosure box.
+function cleanDisclosure(v) {
+  const t = String(v || "").replace(/\s+/g, " ").trim().slice(0, 400);
+  return t || null;
+}
 
 // v3.9: tidy up alt text -- one line, no extra spaces, 160 characters max
 // (longer than that, screen readers and Google stop paying attention).
@@ -607,6 +619,10 @@ const actions = {
     }
     // v3.9: alt text = a short description of the hero picture.
     if (c.alt_text !== undefined) changes.alt_text = cleanAlt(c.alt_text);
+    // v4.7: the disclosure is a label ABOUT the post (sponsored, paid shop,
+    // affiliate links...), not its wording -- so it never needs re-approval,
+    // and it can be added after a post is live (that's when it matters most).
+    if (c.disclosure !== undefined) changes.disclosure = cleanDisclosure(c.disclosure);
 
     // v3.7: wording edits (title / content / excerpt / meta).
     const edits = editChanges(c);
