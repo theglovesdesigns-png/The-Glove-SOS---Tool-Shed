@@ -226,7 +226,7 @@ mark.flash{outline:2px solid var(--teal)}
 <div id="sb">
   <div class="sh">
     <div class="slogo" id="slogo"><span id="slogo-txt">SOS</span><img id="slogo-img" src="" alt=""/></div>
-    <div class="sbrand"><div class="sname">TheGloveSOS</div><div class="ssub" id="app-version">Tool Shed v4.6</div></div>
+    <div class="sbrand"><div class="sname">TheGloveSOS</div><div class="ssub" id="app-version">Tool Shed v4.7</div></div>
     <button id="tog-sb">&#9664;</button>
   </div>
   <div class="sgrp">
@@ -260,7 +260,7 @@ mark.flash{outline:2px solid var(--teal)}
     <span style="font-size:20px">🧤</span>
     <div class="topbar-title" id="page-title">Home</div>
     <span class="topbar-badge">thegloveSOS.com</span>
-    <span style="background:var(--pdim);border:1px solid rgba(109,61,156,.3);color:var(--pur2);font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600" id="topbar-version">v4.6</span>
+    <span style="background:var(--pdim);border:1px solid rgba(109,61,156,.3);color:var(--pur2);font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600" id="topbar-version">v4.7</span>
     <div class="topbar-sub" id="page-sub">Welcome to the Tool Shed</div>
   </div>
   <div class="content">
@@ -522,6 +522,35 @@ mark.flash{outline:2px solid var(--teal)}
             <button class="btn btn-out btn-xs" id="btn-hero-alt-save" style="display:none">💾 Save Alt Text Only</button>
           </div>
           <div class="hint">Cropped to <b>1200 x 628</b> (the website's hero size) and saved as a web-ready JPG, usually 150-300 KB, so pages load fast.</div>
+        </div>
+
+        <!-- v4.7: DISCLOSURE -- one line shown at the TOP of this post on
+             thegloveSOS.com, only when the post promotes someone who pays us
+             or gives us something. Most posts need none. -->
+        <div id="rv-disc" class="rv-section" style="display:none">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <div style="font-family:Oswald,sans-serif;font-size:14px;color:var(--gold)">&#128227; Disclosure</div>
+            <span id="rv-disc-state" class="badge b-def">None (most posts)</span>
+          </div>
+          <div class="hint" style="margin:4px 0 8px">Only when this post features a paid shop, a sponsor, affiliate links, a free product, or JB's own shop. It shows at the top of the post; the Fine Print box shows on every post automatically.</div>
+          <div class="hint" id="rv-disc-tip" style="display:none;color:var(--orange);margin-bottom:6px"></div>
+          <div class="r2">
+            <div class="fg"><label>Type</label>
+              <select id="rv-disc-type">
+                <option value="none">None -- this post doesn't need one</option>
+                <option value="paidshop">Features a paid shop member</option>
+                <option value="sponsored">Sponsored post</option>
+                <option value="affiliate">Has affiliate links</option>
+                <option value="freeproduct">Reviews a free product</option>
+                <option value="opinion">Opinion / hot take</option>
+                <option value="clubhouse">Mentions JB's own shop (The Gloves Clubhouse)</option>
+                <option value="custom">Custom wording</option>
+              </select></div>
+            <div class="fg"><label>What it says <span style="font-size:10px;color:var(--t3)">(swap any [brackets] for real names)</span></label>
+              <input type="text" id="rv-disc-text" maxlength="400" placeholder="Pick a type, or type your own"/></div>
+          </div>
+          <div id="rv-disc-alert"></div>
+          <div class="bgroup"><button class="btn btn-teal btn-sm" id="btn-disc-save">&#128190; Save Disclosure</button></div>
         </div>
 
         <!-- EXTRAS -->
@@ -814,7 +843,7 @@ mark.flash{outline:2px solid var(--teal)}
     <div class="page-hdr"><h2>Settings</h2><p>All settings save to Supabase — accessible from any device</p></div>
     <div class="card" style="border-color:rgba(0,204,204,.2);padding:14px">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-        <div style="font-size:13px;color:var(--t2)">App Version: <strong id="version-display" style="color:var(--teal)">v4.6</strong> &nbsp;|&nbsp; Last updated: <span id="version-date" style="color:var(--t3)">2026-11-02</span></div>
+        <div style="font-size:13px;color:var(--t2)">App Version: <strong id="version-display" style="color:var(--teal)">v4.7</strong> &nbsp;|&nbsp; Last updated: <span id="version-date" style="color:var(--t3)">2026-11-23</span></div>
         <div style="font-size:11px;color:var(--t3)">Version history saved to Supabase</div>
       </div>
     </div>
@@ -2248,6 +2277,7 @@ function applyPostToGen(p){
   GEN.primaryKeyword=String(p.seo_keywords||"").split(",")[0].trim().toLowerCase()||GEN.primaryKeyword;
   GEN.tags=Array.isArray(p.tags)?p.tags.join(", "):(p.tags||"");
   GEN.socialCaption=p.social_caption||"";
+  GEN.disclosure=p.disclosure||""; // v4.7
 }
 
 // STEP 3: save the generated blog as a "Review" draft.
@@ -2428,6 +2458,7 @@ function renderReview(){
   G("btn-post-now").style.display=approved&&!live?"":"none";
   updateSchedLabels();
   renderHero(); // v3.9
+  renderDisclosure(); // v4.7
   if(approved&&!live){
     txt("rv-after-msg",s==="Scheduled"&&GEN.publishDate
       ?"Scheduled for "+GEN.publishDate+" -- it goes live at 7 AM Eastern that day. To change it, pick a new day above and click Change the Day."
@@ -2443,6 +2474,7 @@ function resetReviewPanel(){
   if(G("fc-summary"))G("fc-summary").innerHTML="";
   if(G("fc-list"))G("fc-list").innerHTML="";
   clearHeroPicker(); // v3.9
+  if(G("rv-disc-text")){delete G("rv-disc-text").dataset.dirty;G("rv-disc-text").value="";G("rv-disc-type").value="none";if(G("rv-disc-alert"))G("rv-disc-alert").innerHTML="";} // v4.7
   if(G("seo-refresh-alert"))G("seo-refresh-alert").innerHTML=""; // v4.1
   if(G("rv-hero-alt"))G("rv-hero-alt").value="";
 }
@@ -2614,7 +2646,7 @@ async function openForReview(id,toHero){ // v3.9: toHero = jump straight to the 
     socialCaption:p.social_caption||"",internalLinks:p.internal_links||"",externalLinks:p.external_links||"",
     publishDate:p.publish_date||"",source:p.source||"AI",createdAt:p.created_at,
     primaryKeyword:String(p.seo_keywords||"").split(",")[0].trim().toLowerCase(),
-    postId:p.id,status:p.upload_status,isPublished:!!p.is_published,altText:p.alt_text||"", // v3.9
+    postId:p.id,status:p.upload_status,isPublished:!!p.is_published,altText:p.alt_text||"",disclosure:p.disclosure||"", // v3.9 (+v4.7 disclosure)
     factCheck:rv.fact_check||null,factStale:false,factError:"",notes:"",mode:"write"};
   GEN_IDEA_ID=p.idea_id||null;
   DOCS.gen=Array.isArray(rv.source_docs)?rv.source_docs:[];
@@ -3821,6 +3853,83 @@ async function openCalendar(){
     try{await loadQueueFromSB();updateCounts();renderCalendar();}catch(e){}
   },60000);
 }
+
+// ═══════════════════════════════════════════════════════
+// DISCLOSURE (v4.7) -- the one-line notice at the TOP of a post when it
+// promotes someone who pays us or gives us something (FTC rule: say it
+// in the post, not just in a footer). Most posts need none.
+//   - Pick a type -> the line fills in -> swap in the [names] -> Save.
+//   - Saved to blog_posts.disclosure; thegloveSOS.com shows it at the
+//     top of that post automatically (live posts update right away).
+//   - It's a label ABOUT the post, so saving it never sends the blog
+//     back to Review.
+// ═══════════════════════════════════════════════════════
+var DISCLOSURE_PRESETS={
+  none:"",
+  paidshop:"[Shop name] is a paid member of the thegloveSOS.com directory. Our opinions are our own.",
+  sponsored:"This post is sponsored by [Company]. The opinions are our own.",
+  affiliate:"Some links in this post are affiliate links. If you buy through them, we may earn a small commission at no extra cost to you.",
+  freeproduct:"[Company] sent us this [product] for free to try. They didn't pay for this review or see it before it was posted.",
+  opinion:"This is JB's personal take, written for fun and conversation.",
+  clubhouse:"JB owns The Gloves Clubhouse, which is mentioned in this post."
+};
+// Which preset matches the saved text (so the dropdown shows the right type)
+function disclosureKind(t){
+  if(!t)return"none";
+  for(var k in DISCLOSURE_PRESETS){if(k!=="none"&&DISCLOSURE_PRESETS[k]===t)return k;}
+  if(/paid member/i.test(t))return"paidshop";
+  if(/sponsored/i.test(t))return"sponsored";
+  if(/affiliate/i.test(t))return"affiliate";
+  if(/for free/i.test(t))return"freeproduct";
+  if(/Gloves Clubhouse/i.test(t))return"clubhouse";
+  if(/personal take/i.test(t))return"opinion";
+  return"custom";
+}
+function renderDisclosure(){
+  var box=G("rv-disc");if(!box)return;
+  var saved=!!(GEN&&GEN.postId);
+  box.style.display=saved?"block":"none";
+  if(!saved)return;
+  var cur=GEN.disclosure||"";
+  var st=G("rv-disc-state");
+  if(cur){st.className="badge b-sch";st.textContent="Shows on the post";}
+  else{st.className="badge b-def";st.textContent="None (most posts)";}
+  // only reset the editor when it isn't holding unsaved typing
+  if(!G("rv-disc-text").dataset.dirty){
+    G("rv-disc-type").value=disclosureKind(cur);
+    G("rv-disc-text").value=cur;
+  }
+  // Gentle nudge: the post mentions something that usually needs one
+  var body=String(GEN.markdownContent||""),tip="";
+  if(!cur){
+    if(/gloves clubhouse/i.test(body))tip="This post mentions The Gloves Clubhouse -- consider the \"JB's own shop\" disclosure.";
+    else if(/\bsponsor/i.test(body))tip="This post mentions a sponsor -- if it's sponsored, add a disclosure.";
+    else if(/affiliate/i.test(body))tip="This post mentions affiliate links -- add the affiliate disclosure.";
+  }
+  G("rv-disc-tip").textContent=tip;G("rv-disc-tip").style.display=tip?"":"none";
+}
+G("rv-disc-type").addEventListener("change",function(){
+  var v=this.value;
+  if(v!=="custom")G("rv-disc-text").value=DISCLOSURE_PRESETS[v]||"";
+  G("rv-disc-text").dataset.dirty="1";
+  if(v!=="none"&&v!=="custom")G("rv-disc-text").focus();
+});
+G("rv-disc-text").addEventListener("input",function(){this.dataset.dirty="1";G("rv-disc-type").value=this.value?disclosureKind(this.value):"none";});
+G("btn-disc-save").addEventListener("click",async function(){
+  if(!GEN||!GEN.postId)return;
+  var t=G("rv-disc-text").value.replace(/\s+/g," ").trim();
+  if(/\[(Shop name|Company|product)\]/i.test(t)){alert2("rv-disc-alert","Swap the [brackets] for the real name first.","er");return;}
+  setBtn("btn-disc-save",true,"... Saving...");
+  try{
+    var d=await API("queue.update",{id:GEN.postId,changes:{disclosure:t}});
+    GEN.disclosure=d.post.disclosure||"";
+    upsertQueueItem(d.post);
+    delete G("rv-disc-text").dataset.dirty;
+    renderDisclosure();
+    alert2("rv-disc-alert",t?("OK: Saved"+(GEN.isPublished?" -- it's showing on the live post now.":". It will show at the top of the post when it goes live.")):"OK: Disclosure removed.","ok");
+  }catch(e){alert2("rv-disc-alert","ERROR: "+esc(e.message),"er");}
+  finally{setBtn("btn-disc-save",false,"&#128190; Save Disclosure");}
+});
 
 // ═══════════════════════════════════════════════════════
 // INIT
