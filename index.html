@@ -161,6 +161,12 @@ tr:hover td{background:rgba(0,204,204,.03)}
 .fc-note{color:var(--t3);margin-top:2px}
 mark.hl-bad{background:rgba(204,51,68,.35);color:var(--text);border-radius:3px;padding:0 2px}
 mark.hl-check{background:rgba(240,165,0,.3);color:var(--text);border-radius:3px;padding:0 2px}
+/* v4.8: fact check flags you can clear (Looks OK / Edit) + the duplicate radar tag */
+.fc-acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.fc-item.done{opacity:.65;border-style:dashed}
+.fc-edit{margin:0 0 8px;padding:8px 10px;border:1px solid var(--teal);border-radius:7px;background:var(--bg2)}
+.repeat-tag{background:rgba(255,140,66,.15);color:var(--orange)}
+.repeat-line{font-size:11px;color:var(--orange);margin-top:3px}
 mark.flash{outline:2px solid var(--teal)}
 .rv-section{border-top:1px solid var(--bdr);padding-top:12px;margin-top:12px}
 /* v3.9: hero image pictures (Review panel + Blogs Posted) */
@@ -226,7 +232,7 @@ mark.flash{outline:2px solid var(--teal)}
 <div id="sb">
   <div class="sh">
     <div class="slogo" id="slogo"><span id="slogo-txt">SOS</span><img id="slogo-img" src="" alt=""/></div>
-    <div class="sbrand"><div class="sname">TheGloveSOS</div><div class="ssub" id="app-version">Tool Shed v4.7</div></div>
+    <div class="sbrand"><div class="sname">TheGloveSOS</div><div class="ssub" id="app-version">Tool Shed v4.8</div></div>
     <button id="tog-sb">&#9664;</button>
   </div>
   <div class="sgrp">
@@ -260,7 +266,7 @@ mark.flash{outline:2px solid var(--teal)}
     <span style="font-size:20px">🧤</span>
     <div class="topbar-title" id="page-title">Home</div>
     <span class="topbar-badge">thegloveSOS.com</span>
-    <span style="background:var(--pdim);border:1px solid rgba(109,61,156,.3);color:var(--pur2);font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600" id="topbar-version">v4.7</span>
+    <span style="background:var(--pdim);border:1px solid rgba(109,61,156,.3);color:var(--pur2);font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600" id="topbar-version">v4.8</span>
     <div class="topbar-sub" id="page-sub">Welcome to the Tool Shed</div>
   </div>
   <div class="content">
@@ -431,7 +437,7 @@ mark.flash{outline:2px solid var(--teal)}
         </div>
         <div id="fc-summary" style="font-size:13px;color:var(--t2);margin-top:6px"></div>
         <div id="fc-list" style="margin-top:6px"></div>
-        <div class="hint">The fact check is AI double-checking AI against your source docs and notes. It catches made-up numbers, fake quotes and claims nothing backs up -- but <b>your read is the final word</b>. Click a flagged line to jump to it in the Content tab.</div>
+        <div class="hint">The fact check is AI double-checking AI against your source docs and notes. It catches made-up numbers, fake quotes and claims nothing backs up -- but <b>your read is the final word</b>. Click a flagged line to jump to it in the Content tab. <b>v4.8:</b> clear each flag with <b>&#9989; Looks OK</b> or <b>&#9999;&#65039; Edit</b> -- Approve only warns about flags you haven't cleared.</div>
 
         <!-- EDITOR (hidden until you click Edit) -->
         <div id="rv-edit" class="rv-section" style="display:none">
@@ -473,7 +479,7 @@ mark.flash{outline:2px solid var(--teal)}
           <button class="btn btn-gold" id="btn-approve-now" title="Approve it and put it on the website right now">🚀 Approve &amp; Post Now</button>
           <button class="btn btn-pur" id="btn-edit">✏️ Edit</button>
           <button class="btn btn-teal" id="btn-approve-edits" style="display:none">✅ Approve Edits &amp; Schedule</button>
-          <button class="btn btn-out btn-sm" id="btn-save-edits" style="display:none">💾 Save Edits (stay in Review)</button>
+          <button class="btn btn-teal" id="btn-save-edits" style="display:none">💾 Save Edit</button>
           <button class="btn btn-out btn-sm" id="btn-cancel-edit" style="display:none">Cancel</button>
         </div>
 
@@ -507,7 +513,7 @@ mark.flash{outline:2px solid var(--teal)}
           <div class="r2" style="margin-top:8px">
             <div class="fg"><label id="rv-hero-file-lbl">Pick a photo (JPG / PNG / WEBP)</label>
               <input type="file" id="rv-hero-file" accept="image/jpeg,image/png,image/webp"/></div>
-            <div class="fg"><label>Alt text <span style="font-size:10px;color:var(--t3)">(describe the picture -- Google &amp; screen readers use it)</span></label>
+            <div class="fg"><label>Alt text <span style="font-size:10px;color:var(--t3)">(describe the picture -- Google &amp; screen readers use it. Saves by itself when you click out of the box.)</span></label>
               <input type="text" id="rv-hero-alt" maxlength="160" placeholder="e.g. Re-laced Rawlings infield glove on a workbench"/></div>
           </div>
           <div id="rv-hero-frame" style="display:none">
@@ -550,12 +556,15 @@ mark.flash{outline:2px solid var(--teal)}
               <input type="text" id="rv-disc-text" maxlength="400" placeholder="Pick a type, or type your own"/></div>
           </div>
           <div id="rv-disc-alert"></div>
-          <div class="bgroup"><button class="btn btn-teal btn-sm" id="btn-disc-save">&#128190; Save Disclosure</button></div>
+          <!-- v4.8: no Save button -- it saves by itself (button kept hidden, the auto-save uses it) -->
+          <div class="hint" style="margin:4px 0 0">Saves by itself when you pick a type, or when you click out of the text box.</div>
+          <div class="bgroup" style="display:none"><button class="btn btn-teal btn-sm" id="btn-disc-save">&#128190; Save Disclosure</button></div>
         </div>
 
         <!-- EXTRAS -->
         <div class="bgroup rv-section">
-          <button class="btn btn-gold btn-sm" id="btn-save-as-idea">💡 Save as Idea</button>
+          <!-- v4.8: Save as Idea is hidden -- it put finished blogs back on the Ideas list as duplicates -->
+          <button class="btn btn-gold btn-sm" id="btn-save-as-idea" style="display:none">💡 Save as Idea</button>
           <button class="btn btn-out btn-sm" id="btn-to-image-studio">🎨 Send to Image Studio</button>
         </div>
       </div>
@@ -843,7 +852,7 @@ mark.flash{outline:2px solid var(--teal)}
     <div class="page-hdr"><h2>Settings</h2><p>All settings save to Supabase — accessible from any device</p></div>
     <div class="card" style="border-color:rgba(0,204,204,.2);padding:14px">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-        <div style="font-size:13px;color:var(--t2)">App Version: <strong id="version-display" style="color:var(--teal)">v4.7</strong> &nbsp;|&nbsp; Last updated: <span id="version-date" style="color:var(--t3)">2026-11-23</span></div>
+        <div style="font-size:13px;color:var(--t2)">App Version: <strong id="version-display" style="color:var(--teal)">v4.8</strong> &nbsp;|&nbsp; Last updated: <span id="version-date" style="color:var(--t3)">2026-12-22</span></div>
         <div style="font-size:11px;color:var(--t3)">Version history saved to Supabase</div>
       </div>
     </div>
@@ -1803,6 +1812,9 @@ G("btn-generate").addEventListener("click",async function(){
   var title=val("g-title"),cat=val("g-cat");
   if(!title){alert2("g-alert","Please enter a blog title.","er");return;}
   if(!cat){alert2("g-alert","Please select a category.","er");return;}
+  // v4.8 DUPLICATE RADAR: two posts chasing the same Google search compete with each other.
+  var rep=findRepeats(title,{postsOnly:true});
+  if(rep.length&&!confirm("Heads up -- you already have a blog on this topic:\n\n"+repeatList(rep)+"\n\nTwo posts going after the same Google search compete with each other.\nOK = write it anyway.\nCancel = go back."))return;
   var wc=val("g-wc")||"1500";
   setBtn("btn-generate",true,"... Step 1 of 4: writing the blog...");hide("g-output");
   startRun(); // v4.1: add up what this blog costs
@@ -2313,7 +2325,7 @@ async function saveDraft(){
 // (can't be verified / looks wrong).
 async function runFactCheck(){
   if(!GEN||FC_RUNNING)return;
-  FC_RUNNING=true;GEN.factError="";renderFactCheck();
+  FC_RUNNING=true;FC_EDIT_I=null;GEN.factError="";renderFactCheck(); // v4.8: close any open flag Edit box
   var src=sourcesBlock(DOCS.gen,30000);
   var prompt="You are a strict fact-checker for thegloveSOS.com, a national baseball and softball glove repair directory. Check the BLOG below.\n\n"+
     "Judge each claim against, in this order:\n"+
@@ -2346,6 +2358,10 @@ async function runFactCheck(){
   try{
     var t=await AI(prompt,6000,"factcheck"); // v4.5: runs as a background job, plenty of room
     var fc=parseFactCheck(t);
+    // v4.8: keep your "Looks OK" marks when the checker flags the exact same words again
+    var prevOk={};
+    ((g.factCheck&&g.factCheck.items)||[]).forEach(function(it){if(it.resolved==="ok")prevOk[String(it.claim).toLowerCase()]=1;});
+    fc.items.forEach(function(it){if(it.level!=="ok"&&prevOk[String(it.claim).toLowerCase()])it.resolved="ok";});
     if(src.cut)fc.summary+=" (Your docs are long -- the checker read the first ~5,000 words of them.)";
     g.factCheck=fc;g.factStale=false;
     if(g.postId){
@@ -2376,6 +2392,37 @@ function parseFactCheck(t){
 }
 
 // Draw the fact-check box.
+// v4.8: every flag gets two choices -- "Looks OK" (you checked it, it's fine)
+//   or "Edit" (opens JUST that paragraph; "Save Edit" puts your fix back in
+//   the blog). A cleared flag stays cleared (saved to Supabase), and Approve
+//   only warns about the flags you haven't cleared yet.
+var FC_EDIT_I=null; // which flag's Edit box is open (its spot in factCheck.items), or null
+
+// Can you clear flags right now? Only on a saved DRAFT with the big editor closed.
+// (Approved / scheduled / live blogs: use "Unschedule & Edit" first.)
+function fcCanAct(){
+  if(!GEN||!GEN.postId||EDITING||FC_RUNNING)return false;
+  var s=GEN.status;
+  return !GEN.isPublished&&s!=="Approved"&&s!=="Scheduled"&&s!=="Published to Site";
+}
+
+// Find the paragraph in the blog that holds a flagged claim.
+// Returns {parts, idx} so we can swap JUST that paragraph, or null.
+//   parts = the blog split into paragraphs, with the blank lines kept
+//   (so joining them back gives the exact same blog).
+function fcFindBlock(claim){
+  var content=String((GEN&&GEN.markdownContent)||"");
+  var parts=content.split(/(\n\s*\n)/);
+  // compare without markdown marks (** _ # > `) and extra spaces
+  function norm(s){return String(s||"").replace(/[*_#>`]/g,"").replace(/\s+/g," ").trim().toLowerCase();}
+  var c=norm(claim);
+  if(c.length<4)return null;
+  for(var i=0;i<parts.length;i+=2){ // even spots = paragraphs, odd spots = the blank lines between
+    if(norm(parts[i]).indexOf(c)>=0)return{parts:parts,idx:i};
+  }
+  return null;
+}
+
 function renderFactCheck(){
   var sum=G("fc-summary"),list=G("fc-list"),btn=G("btn-fc-run");
   if(!sum||!list)return;
@@ -2385,33 +2432,127 @@ function renderFactCheck(){
   if(GEN.factError){sum.innerHTML="<span style='color:var(--red)'>Fact check didn't finish: "+esc(GEN.factError)+"</span> Click <b>Run Fact Check</b> to try again.";list.innerHTML="";return;}
   var fc=GEN.factCheck;
   if(!fc){sum.innerHTML="<span style='color:var(--t3)'>Not checked yet.</span>";list.innerHTML="";return;}
-  var n={ok:0,check:0,bad:0};fc.items.forEach(function(it){n[it.level]++;});
+  var n={ok:0,check:0,bad:0},flaggedCount=0,open=0;
+  fc.items.forEach(function(it){n[it.level]++;if(it.level!=="ok"){flaggedCount++;if(!it.resolved)open++;}});
   sum.innerHTML="<div class='fc-counts'><span class='badge b-app'>&#9989; "+n.ok+" backed up</span>"+
     "<span class='badge b-rev'>&#9888;&#65039; "+n.check+" worth a look</span>"+
-    "<span class='badge' style='background:rgba(204,51,68,.15);color:var(--red)'>&#10060; "+n.bad+" can't verify</span></div>"+
+    "<span class='badge' style='background:rgba(204,51,68,.15);color:var(--red)'>&#10060; "+n.bad+" can't verify</span>"+
+    // v4.8: how many flags are left to clear
+    (flaggedCount?(open?"<span class='badge repeat-tag'>"+open+" left to clear</span>":"<span class='badge b-app'>All flags cleared</span>"):"")+
+    "</div>"+
     esc(fc.summary)+
     (GEN.factStale?"<div style='color:var(--orange);margin-top:4px'>Checked BEFORE your latest changes -- click Re-run Fact Check.</div>":"");
   var icon={ok:"&#9989;",check:"&#9888;&#65039;",bad:"&#10060;"};
+  var canAct=fcCanAct();
+  if(!canAct)FC_EDIT_I=null; // the blog moved on (approved, editor opened...) -- close the box
   function row(it){
-    var i=fc.items.indexOf(it);
-    return"<div class='fc-item "+it.level+"' data-i='"+i+"'><span>"+icon[it.level]+"</span><div><div class='fc-claim'>"+esc(it.claim)+"</div>"+
-      (it.note?"<div class='fc-note'>"+esc(it.note)+"</div>":"")+"</div></div>";
+    var i=fc.items.indexOf(it),flag=it.level!=="ok";
+    var tag=it.resolved==="ok"?" <span class='badge b-app'>Marked OK</span>":it.resolved==="edited"?" <span class='badge b-app'>Edited</span>":"";
+    var btns="";
+    if(flag&&canAct&&!it.resolved)btns="<div class='fc-acts'>"+
+      "<button class='btn btn-teal btn-xs fc-ok-btn' data-i='"+i+"'>&#9989; Looks OK</button>"+
+      "<button class='btn btn-pur btn-xs fc-edit-btn' data-i='"+i+"'>&#9999;&#65039; Edit</button></div>";
+    else if(flag&&canAct&&it.resolved)btns="<div class='fc-acts'><button class='btn btn-out btn-xs fc-undo-btn' data-i='"+i+"'>Undo</button></div>";
+    var box="";
+    if(FC_EDIT_I===i)box="<div class='fc-edit'>"+
+      "<div class='hint' style='margin:0 0 4px'>Fix this paragraph, then click <b>Save Edit</b>. Only this paragraph changes.</div>"+
+      "<textarea id='fc-edit-text' rows='7' style='width:100%;font-family:monospace;font-size:12px'></textarea>"+
+      "<div class='bgroup' style='margin-top:6px'><button class='btn btn-teal btn-sm' id='fc-edit-save'>&#128190; Save Edit</button>"+
+      "<button class='btn btn-out btn-sm' id='fc-edit-cancel'>Cancel</button></div>"+
+      "<div id='fc-edit-alert' style='margin-top:6px'></div></div>";
+    return"<div class='fc-item "+it.level+(it.resolved?" done":"")+"' data-i='"+i+"'><span>"+icon[it.level]+"</span><div style='flex:1'><div class='fc-claim'>"+esc(it.claim)+tag+"</div>"+
+      (it.note?"<div class='fc-note'>"+esc(it.note)+"</div>":"")+btns+"</div></div>"+box;
   }
   var flagged=fc.items.filter(function(it){return it.level!=="ok";});
-  flagged.sort(function(a,b){return(a.level==="bad"?0:1)-(b.level==="bad"?0:1);});
+  // open flags first (worst first), cleared ones at the bottom
+  flagged.sort(function(a,b){return((a.resolved?2:0)+(a.level==="bad"?0:1))-((b.resolved?2:0)+(b.level==="bad"?0:1));});
   var oks=fc.items.filter(function(it){return it.level==="ok";});
   list.innerHTML=(flagged.length?flagged.map(row).join(""):"<div style='color:var(--green);font-size:12px;margin-bottom:6px'>Nothing flagged.</div>")+
     (oks.length?"<details><summary style='cursor:pointer;font-size:12px;color:var(--t3);margin:4px 0'>Show the "+oks.length+" backed-up claim"+(oks.length>1?"s":"")+"</summary>"+oks.map(row).join("")+"</details>":"");
   // Click a flagged line -> jump to it in the Content tab.
   list.querySelectorAll(".fc-item").forEach(function(el){
-    el.addEventListener("click",function(){
+    el.addEventListener("click",function(e){
+      if(e.target.closest("button"))return; // v4.8: a button was clicked, not the line
       var m=G("fc-hl-"+this.getAttribute("data-i"));
-      if(!m){alert2("rv-alert","That exact wording couldn't be found in the blog to highlight (the checker may have reworded it). Search the Content tab for it.","in");return;}
+      if(!m){alert2("rv-alert","That exact wording couldn't be found in the blog to highlight (the checker may have reworded it, or you already cleared it). Search the Content tab for it.","in");return;}
       document.querySelectorAll(".tab-btn")[0].click();
       m.scrollIntoView({behavior:"smooth",block:"center"});
       m.classList.add("flash");setTimeout(function(){m.classList.remove("flash");},1600);
     });
   });
+  // v4.8: Looks OK / Undo / Edit buttons
+  list.querySelectorAll(".fc-ok-btn").forEach(function(b){
+    b.addEventListener("click",function(){fcResolve(+this.getAttribute("data-i"),"ok",this);});
+  });
+  list.querySelectorAll(".fc-undo-btn").forEach(function(b){
+    b.addEventListener("click",function(){fcResolve(+this.getAttribute("data-i"),null,this);});
+  });
+  list.querySelectorAll(".fc-edit-btn").forEach(function(b){
+    b.addEventListener("click",function(){
+      var i=+this.getAttribute("data-i"),it=GEN.factCheck.items[i];
+      var found=it?fcFindBlock(it.claim):null;
+      if(!found){
+        alert2("rv-alert","Couldn't find that exact wording in the blog (the checker may have reworded it). Fix it with the main <b>&#9999;&#65039; Edit</b> button below, then come back and click <b>Looks OK</b> on this flag.","in");
+        return;
+      }
+      FC_EDIT_I=i;renderFactCheck();
+      var ta=G("fc-edit-text");
+      ta.value=found.parts[found.idx]; // set AFTER drawing, so quotes and < > come through exactly
+      ta.focus();
+    });
+  });
+  if(G("fc-edit-save"))G("fc-edit-save").addEventListener("click",function(){fcSaveEdit(FC_EDIT_I);});
+  if(G("fc-edit-cancel"))G("fc-edit-cancel").addEventListener("click",function(){FC_EDIT_I=null;renderFactCheck();});
+}
+
+// v4.8: mark a flag "Looks OK" (how="ok") or put it back (how=null).
+// Saves to Supabase FIRST -- the screen only changes once it's confirmed.
+async function fcResolve(i,how,btnEl){
+  var g=GEN,it=g&&g.factCheck&&g.factCheck.items[i];
+  if(!it||!g.postId)return;
+  var before=it.resolved;
+  if(how)it.resolved=how;else delete it.resolved;
+  if(btnEl){btnEl.disabled=true;btnEl.innerHTML="... Saving";}
+  try{
+    await API("queue.review",{id:g.postId,fact_check:g.factCheck});
+  }catch(e){
+    if(before)it.resolved=before;else delete it.resolved; // didn't save -- put it back
+    if(g===GEN)alert2("rv-alert","ERROR: That didn't save, so the flag is back the way it was. ("+esc(e.message)+")","er");
+  }
+  if(g!==GEN)return; // you opened another blog meanwhile -- don't touch the screen
+  renderFactCheck();renderContentHighlights();
+}
+
+// v4.8: "Save Edit" -- swap in your fixed paragraph, save the blog, clear the flag.
+async function fcSaveEdit(i){
+  var g=GEN,it=g&&g.factCheck&&g.factCheck.items[i];
+  if(!it||!g.postId)return;
+  var found=fcFindBlock(it.claim);
+  if(!found){alert2("fc-edit-alert","That paragraph changed since you opened it. Click Cancel and use the main Edit button.","er");return;}
+  var fixed=G("fc-edit-text").value.replace(/\s+$/,""); // drop extra blank lines at the end
+  if(!fixed.trim()){alert2("fc-edit-alert","The paragraph can't be empty. To cut it, use the main Edit button.","er");return;}
+  found.parts[found.idx]=fixed;
+  var content=found.parts.join("");
+  setBtn("fc-edit-save",true,"... Saving...");
+  try{
+    // 1) the blog's words (Supabase first -- same save as the big editor uses)
+    var d=await API("queue.update",{id:g.postId,changes:{content:content}});
+    // 2) the flag's "Edited" mark
+    it.resolved="edited";
+    var warn="";
+    try{await API("queue.review",{id:g.postId,fact_check:g.factCheck});}
+    catch(e2){warn=" (Heads up: the flag's Edited mark didn't save -- click Looks OK on it to try again: "+esc(e2.message)+")";}
+    if(g!==GEN)return;
+    applyPostToGen(d.post);upsertQueueItem(d.post);
+    FC_EDIT_I=null;fillOutputs();runSeoCheck();
+    alert2("rv-alert","OK: Edit saved and confirmed in Supabase -- that flag is cleared."+warn,warn?"er":"ok");
+  }catch(e){
+    // nothing saved -- your fixed text is still in the box
+    if(g===GEN&&G("fc-edit-save")){
+      setBtn("fc-edit-save",false,"&#128190; Save Edit");
+      alert2("fc-edit-alert","ERROR: Didn't save -- your text is still in the box. ("+esc(e.message)+")","er");
+    }
+  }
 }
 // Content tab: the blog text with flagged claims highlighted.
 function renderContentHighlights(){
@@ -2419,7 +2560,7 @@ function renderContentHighlights(){
   var html=esc(GEN.markdownContent);
   var items=(GEN.factCheck&&GEN.factCheck.items)||[];
   items.forEach(function(it,i){
-    if(it.level==="ok")return;
+    if(it.level==="ok"||it.resolved)return; // v4.8: cleared flags aren't highlighted
     var needle=esc(it.claim).trim();
     if(needle.length<8)return;
     var idx=html.toLowerCase().indexOf(needle.toLowerCase());
@@ -2445,18 +2586,22 @@ function renderReview(){
   else{st.className="badge b-rev";st.textContent="Draft -- In Review";}
   var draft=saved&&!approved&&!live;
   G("btn-save-draft").style.display=(GEN&&!saved)?"":"none";
-  G("btn-approve").style.display=draft&&!EDITING?"":"none";
+  // v4.8: the SAME two buttons do the job before AND after approval
+  //   (before: Approve / Approve & Post Now -- after: Schedule It / Post Now)
+  G("btn-approve").style.display=(draft&&!EDITING)||(approved&&!live)?"":"none";
   G("btn-edit").style.display=draft&&!EDITING?"":"none";
-  G("btn-approve-edits").style.display=draft&&EDITING?"":"none";
+  G("btn-approve-edits").style.display="none"; // v4.8: Save Edit first, then Approve -- one path
   G("btn-save-edits").style.display=draft&&EDITING?"":"none";
   G("btn-cancel-edit").style.display=EDITING?"":"none";
   G("rv-edit").style.display=EDITING?"block":"none";
   G("rv-after").style.display=approved&&!live?"block":"none";
   // v4.4: date box + one-click approve buttons
   G("rv-sched").style.display=saved&&!live?"block":"none";
-  G("btn-approve-now").style.display=draft&&!EDITING?"":"none";
-  G("btn-post-now").style.display=approved&&!live?"":"none";
+  G("btn-approve-now").style.display=(draft&&!EDITING)||(approved&&!live)?"":"none";
+  G("btn-post-now").style.display="none";  // v4.8: the button above does this now
+  G("btn-schedule").style.display="none";  // v4.8: the button above does this now
   updateSchedLabels();
+  renderFactCheck(); // v4.8: the flag buttons follow where the blog stands
   renderHero(); // v3.9
   renderDisclosure(); // v4.7
   if(approved&&!live){
@@ -2467,7 +2612,7 @@ function renderReview(){
 }
 // Called before every new Generate.
 function resetReviewPanel(){
-  EDITING=false;FC_RUNNING=false;
+  EDITING=false;FC_RUNNING=false;FC_EDIT_I=null; // v4.8
   if(G("rv-notes"))G("rv-notes").value="";
   if(G("rv-alert"))G("rv-alert").innerHTML="";
   // Wipe the last blog's fact check so it can't be mistaken for this one's.
@@ -2530,17 +2675,19 @@ G("btn-save-edits").addEventListener("click",async function(){
     applyPostToGen(d.post);upsertQueueItem(d.post);
     if(GEN.factCheck)GEN.factStale=true;
     EDITING=false;fillOutputs();runSeoCheck();
-    alert2("rv-alert","OK: Edits saved (still in Review). Click <b>Re-run Fact Check</b> to check your changes, then approve.","ok");
+    alert2("rv-alert","OK: Edits saved and confirmed in Supabase (still in Review). Click <b>Re-run Fact Check</b> to check your changes, then click <b>Approve</b>.","ok");
   }catch(e){alert2("rv-alert","ERROR: Edits didn't save -- they're still in the editor. ("+esc(e.message)+")","er");}
-  finally{setBtn("btn-save-edits",false,"&#128190; Save Edits (stay in Review)");}
+  finally{setBtn("btn-save-edits",false,"&#128190; Save Edit");}
 });
 // One approve routine for both buttons.
 async function approveBlog(withEdits){
   if(!GEN||!GEN.postId)return;
-  var fc=GEN.factCheck,bad=fc?fc.items.filter(function(it){return it.level==="bad";}).length:0;
+  var fc=GEN.factCheck;
+  // v4.8: count the flags you haven't cleared yet (Looks OK or Edit)
+  var open=fc?fc.items.filter(function(it){return it.level!=="ok"&&!it.resolved;}).length:0;
   var warn="";
   if(!fc&&GEN.mode!=="asis")warn="This blog hasn't been fact-checked."; // v4.2: as-is = JB's own words
-  else if(bad)warn="The fact check flagged "+bad+" claim(s) it can't verify.";
+  else if(open)warn=open+" fact check flag"+(open>1?"s haven't":" hasn't")+" been cleared yet (Looks OK or Edit).";
   if(withEdits&&fc)warn=(warn?warn+" ":"")+"Your edits haven't been fact-checked.";
   if(warn&&!confirm(warn+"\n\nApprove it anyway?"))return;
   var id=withEdits?"btn-approve-edits":"btn-approve",label=G(id).innerHTML;
@@ -2573,9 +2720,15 @@ async function approveBlog(withEdits){
 //   "Approve & Post Now"  = approve, then put it on the website right now
 // ───────────────────────────────────────────────────────
 function tomorrowLocal(){var d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+// v4.8: true when the blog is approved (or scheduled) but not live yet
+function isApprovedNotLive(){
+  return !!(GEN&&GEN.postId&&!GEN.isPublished&&(GEN.status==="Approved"||GEN.status==="Scheduled"));
+}
 function updateSchedLabels(){
   var day=val("push-date"),sched=GEN&&GEN.status==="Scheduled";
-  G("btn-approve").innerHTML=day?"&#9989; Approve &amp; Schedule":"&#9989; Approve";
+  var appr=isApprovedNotLive(); // v4.8: once approved, the main buttons schedule / post
+  G("btn-approve").innerHTML=appr?(sched?"&#128197; Change the Day":"&#128197; Schedule It"):(day?"&#9989; Approve &amp; Schedule":"&#9989; Approve");
+  G("btn-approve-now").innerHTML=appr?"&#128640; Post Now":"&#128640; Approve &amp; Post Now";
   G("btn-approve-edits").innerHTML=day?"&#9989; Approve Edits &amp; Schedule":"&#9989; Approve Edits";
   G("btn-schedule").innerHTML=sched?"&#128197; Change the Day":"&#128197; Schedule It";
   var h="Goes live at 7 AM Eastern that day.";
@@ -2608,10 +2761,29 @@ async function approveFlow(withEdits,next){
   try{
     if(next==="now")await postNow();
     else if(day)await scheduleDay(day);
-  }catch(e){alert2("rv-alert","Approved -- but "+(next==="now"?"posting":"scheduling")+" didn't go through: "+esc(e.message)+". Use the buttons below to try again.","er");}
+  }catch(e){alert2("rv-alert","Approved -- but "+(next==="now"?"posting":"scheduling")+" didn't go through: "+esc(e.message)+". Use the buttons above to try again.","er");}
+  renderReview(); // v4.8: buttons switch to Schedule It / Post Now
 }
-G("btn-approve").addEventListener("click",function(){approveFlow(false,"schedule");});
-G("btn-approve-now").addEventListener("click",function(){approveFlow(false,"now");});
+// v4.8: ONE Schedule button + ONE Post Now button.
+//   Draft     -> they approve first (same as before).
+//   Approved  -> they schedule / post right away (no second set of buttons).
+G("btn-approve").addEventListener("click",async function(){
+  if(!isApprovedNotLive()){approveFlow(false,"schedule");return;}
+  var day=val("push-date");
+  if(!day){alert2("rv-alert","Pick an upload day first.","er");return;}
+  setBtn("btn-approve",true,"... Scheduling...");
+  try{await scheduleDay(day);}
+  catch(e){alert2("rv-alert","ERROR: Not scheduled -- "+esc(e.message),"er");}
+  finally{setBtn("btn-approve",false,"");updateSchedLabels();}
+});
+G("btn-approve-now").addEventListener("click",async function(){
+  if(!isApprovedNotLive()){approveFlow(false,"now");return;}
+  if(!confirmPostNow())return;
+  setBtn("btn-approve-now",true,"... Posting...");
+  try{await postNow();}
+  catch(e){alert2("rv-alert","ERROR: Not posted -- "+esc(e.message),"er");}
+  finally{setBtn("btn-approve-now",false,"");updateSchedLabels();}
+});
 G("btn-approve-edits").addEventListener("click",function(){approveFlow(true,"schedule");});
 G("btn-post-now").addEventListener("click",async function(){
   if(!GEN||!GEN.postId||!confirmPostNow())return;
@@ -2864,6 +3036,63 @@ function resetIdeaForm(){
   DOCS.idea=[];IDEA_DOCS_READY=true;renderDocs("idea");txt("idea-docs-status",""); // v3.7
   clearBackup("idea"); // v3.8: form is empty (saved or cleared) -- drop the browser backup
 }
+// ═══════════════════════════════════════════════════════
+// v4.8 DUPLICATE RADAR
+// Spots an idea or blog you already have -- like a scout who
+// remembers every player he's seen. Pure code, no AI cost.
+//   1. Same web-address start ("how-to-break-in-a-baseball-glove...")
+//      = the same Google search, so it's a repeat.
+//   2. Otherwise compare the "topic words" in the titles (skipping
+//      filler like "how", "the", "baseball", "glove", "repair").
+// ═══════════════════════════════════════════════════════
+var REPEAT_SKIP=" a an the to how in of for and or your you my me is it its on with without vs versus what why when do does can should best way ways tip tips guide baseball softball glove gloves repair ";
+function repeatWords(s){
+  var out={};
+  String(s||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ").split(/\s+/).forEach(function(w){
+    if(!w||REPEAT_SKIP.indexOf(" "+w+" ")>=0)return;
+    if(/^\d{1,2}$/.test(w))return;            // "4 tips" -- small numbers don't make a topic
+    if(w.length>4)w=w.replace(/(ing|es|s)$/,""); // breaking -> break, hacks -> hack
+    out[w]=1;
+  });
+  return Object.keys(out);
+}
+// "How to Break In a Baseball Glove!" -> "how-to-break-in-a-baseball-glove" (any -2 / -3 on the end dropped)
+function repeatSlug(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").replace(/-\d+$/,"");}
+// 0 = different topic ... 1 = same topic
+function repeatScore(aTitle,bTitle,bSlug){
+  var sa=repeatSlug(aTitle),sb=repeatSlug(bSlug||bTitle);
+  if(sa.length>=20&&sb.length>=20&&(sa.indexOf(sb)===0||sb.indexOf(sa)===0))return 1;
+  var A=repeatWords(aTitle),B=repeatWords(bTitle);
+  if(!A.length||!B.length)return 0;
+  var shared=A.filter(function(w){return B.indexOf(w)>=0;}).length;
+  var small=Math.min(A.length,B.length);
+  // one shared word is only enough when a title is short (e.g. "Breaking In Gloves")
+  if(!shared||(shared<2&&(small>2||Math.max(A.length,B.length)>5)))return 0;
+  return shared/small;
+}
+// The closest matches (up to 3) for a title, from your blogs and your saved ideas.
+//   opts.ideaId    = skip this idea (and its own draft in the queue)
+//   opts.postsOnly = only check blogs, not ideas (used by the Generator)
+function findRepeats(title,opts){
+  opts=opts||{};
+  var hits=[];
+  QUEUE.forEach(function(b){
+    if(opts.ideaId&&b.ideaId&&String(b.ideaId)===String(opts.ideaId))return;
+    var s=repeatScore(title,b.title,b.slug);
+    if(s>=0.5)hits.push({kind:"post",title:b.title,score:s,
+      where:b.isPublished?"Live blog":b.uploadStatus==="Published to Site"?"Taken-down blog":"Blog Queue: "+(b.uploadStatus||"Draft")});
+  });
+  if(!opts.postsOnly)IDEAS.forEach(function(x){
+    if(opts.ideaId&&String(x.id)===String(opts.ideaId))return;
+    var s=repeatScore(title,x.title);
+    if(s>=0.5)hits.push({kind:"idea",title:x.title,score:s,where:"Saved idea"});
+  });
+  hits.sort(function(a,b){return b.score-a.score;});
+  return hits.slice(0,3);
+}
+// For the pop-up warnings: one line per match.
+function repeatList(hits){return hits.map(function(h){return"- "+h.title+" ("+h.where+")";}).join("\n");}
+
 function ideaFromRow(i){
   return{id:i.id,supabaseId:i.id,title:i.title,category:i.category||"General Tips",
     notes:i.notes||"",status:i.status||"New",mode:(i.write_mode==="polish"||i.write_mode==="asis")?i.write_mode:"write",
@@ -2879,6 +3108,12 @@ async function loadIdeaDocs(id){
 G("btn-save-idea").addEventListener("click",async function(){
   var title=val("idea-title");
   if(!title){alert2("idea-alert","Please enter an idea title.","er");return;}
+  // v4.8 DUPLICATE RADAR: warn before saving an idea you already have -- or already posted.
+  var origIdea=EDIT_IDEA_ID?IDEAS.find(function(x){return String(x.id)===String(EDIT_IDEA_ID);}):null;
+  if(!origIdea||origIdea.title!==title){
+    var rep=findRepeats(title,{ideaId:EDIT_IDEA_ID});
+    if(rep.length&&!confirm("Possible repeat! This idea looks a lot like:\n\n"+repeatList(rep)+"\n\nOK = save it anyway.\nCancel = go back (nothing is lost)."))return;
+  }
   setBtn("btn-save-idea",true,"... Saving...");
   var payload={title:title,category:val("idea-cat"),notes:G("idea-notes").value,write_mode:val("idea-mode")};
   // v3.7: only send docs once they've fully loaded, so a slow load can never wipe them.
@@ -3033,12 +3268,15 @@ function renderIdeas(){
       :"<span class='badge b-rev' title='AI writes it from my notes'>AI Writes</span>";
     var nLinks=findLinks(idea.notes).length;
     var preview=idea.notes&&idea.notes.length>220?idea.notes.slice(0,220)+"...":idea.notes;
+    var rep=findRepeats(idea.title,{ideaId:idea.id}); // v4.8 DUPLICATE RADAR
     return"<div class='idea-card'>"+
     "<div class='idea-body'>"+
       "<div class='idea-title'>"+esc(idea.title)+"</div>"+
       "<div class='idea-meta'>"+esc(idea.category)+" &nbsp;"+badge+(nLinks?" &nbsp;&#128279; "+nLinks:"")+
         (idea.sourceDocCount?" &nbsp;<span title='Source docs attached'>&#128206; "+idea.sourceDocCount+" doc"+(idea.sourceDocCount>1?"s":"")+"</span>":"")+
-        (idea.status==="In Progress"?" &nbsp;<span class='badge b-sch' title='A draft from this idea is waiting for your review in the Blog Queue'>Draft in Review</span>":"")+"</div>"+
+        (idea.status==="In Progress"?" &nbsp;<span class='badge b-sch' title='A draft from this idea is waiting for your review in the Blog Queue'>Draft in Review</span>":"")+
+        (rep.length?" &nbsp;<span class='badge repeat-tag' title='Looks a lot like something you already have'>&#9888;&#65039; Possible repeat</span>":"")+"</div>"+ // v4.8
+      (rep.length?"<div class='repeat-line'>Looks like: "+rep.map(function(h){return esc(h.title)+" <i>("+esc(h.where)+")</i>";}).join("; ")+"</div>":"")+
       (preview?"<div style='font-size:12px;color:var(--t2);margin-top:3px;white-space:pre-wrap'>"+esc(preview)+"</div>":"")+
     "</div>"+
     "<div class='bgroup'>"+
@@ -3433,7 +3671,7 @@ function renderHero(){
   // Pre-fill alt text: the saved one, or the blog title as a starting point.
   var alt=G("rv-hero-alt");
   if(alt&&!alt.value)alt.value=GEN.altText||GEN.title||"";
-  G("btn-hero-alt-save").style.display=url?"":"none";
+  G("btn-hero-alt-save").style.display="none"; // v4.8: alt text saves by itself when you click out of the box
 }
 
 // Forget the picked file + preview (after upload, or a new blog).
@@ -3509,6 +3747,11 @@ G("btn-hero-alt-save").addEventListener("click",async function(){
     alert2("rv-hero-alert","OK: Alt text saved.","ok");
   }catch(e){alert2("rv-hero-alert","ERROR: "+esc(e.message),"er");}
   finally{setBtn("btn-hero-alt-save",false,"&#128190; Save Alt Text Only");}
+});
+// v4.8: alt text saves by itself when you click out of the box (no extra button).
+// Before a picture is uploaded, it just waits and goes up WITH the picture.
+G("rv-hero-alt").addEventListener("change",function(){
+  if(GEN&&GEN.postId&&GEN.heroImageURL&&val("rv-hero-alt")!==(GEN.altText||""))G("btn-hero-alt-save").click();
 });
 
 // REMOVE the hero from this blog (the file stays in Supabase, just unlinked).
@@ -3930,6 +4173,16 @@ G("btn-disc-save").addEventListener("click",async function(){
   }catch(e){alert2("rv-disc-alert","ERROR: "+esc(e.message),"er");}
   finally{setBtn("btn-disc-save",false,"&#128190; Save Disclosure");}
 });
+// v4.8: the disclosure saves by itself -- pick a type, or type and click out of the box.
+function discAutoSave(){
+  if(!GEN||!GEN.postId)return;
+  var t=G("rv-disc-text").value.replace(/\s+/g," ").trim();
+  if(t===(GEN.disclosure||""))return; // nothing changed -- nothing to save
+  if(/\[(Shop name|Company|product)\]/i.test(t)){alert2("rv-disc-alert","Swap the [brackets] for the real name -- it saves when you click out of the box.","in");return;}
+  G("btn-disc-save").click(); // same save as before (Supabase first, then the OK message)
+}
+G("rv-disc-type").addEventListener("change",discAutoSave);
+G("rv-disc-text").addEventListener("change",discAutoSave);
 
 // ═══════════════════════════════════════════════════════
 // INIT
