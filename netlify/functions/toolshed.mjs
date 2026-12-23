@@ -1,6 +1,9 @@
 // ============================================================
-// netlify/functions/toolshed.mjs  --  Tool Shed v4.7 BACK OFFICE
+// netlify/functions/toolshed.mjs  --  Tool Shed v4.8 BACK OFFICE
 // ------------------------------------------------------------
+// v4.8 ADDED:
+//   - Fact check flags remember when JB clears them: resolved = "ok"
+//     (Looks OK) or "edited" (he fixed the wording). See cleanFactCheck.
 // v4.7 ADDED:
 //   - Per-post DISCLOSURE line (blog_posts.disclosure): "Sponsored by...",
 //     "paid member of the directory", affiliate links, etc. The website
@@ -177,6 +180,9 @@ function cleanFactCheck(fc) {
     level: LEVELS.includes(it && it.level) ? it.level : "check",
     claim: String((it && it.claim) || "").slice(0, 400),
     note: String((it && it.note) || "").slice(0, 400),
+    // v4.8: JB cleared this flag -- "ok" (Looks OK) or "edited" (fixed the wording).
+    // Anything else is left off, so the flag stays open.
+    resolved: ["ok", "edited"].includes(it && it.resolved) ? it.resolved : undefined,
   })).filter((it) => it.claim);
   return {
     checked_at: fc.checked_at || new Date().toISOString(),
